@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garden Adventure</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 50%, #90EE90 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Player flower */
+        #flower {
+            position: absolute;
+            width: 30px;
+            height: 40px;
+            z-index: 15;
+        }
+
+        .flower-stem {
+            position: absolute;
+            width: 4px;
+            height: 30px;
+            background: linear-gradient(to bottom, #228B22, #32CD32);
+            border-radius: 2px;
+            bottom: 0;
+            left: 13px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .flower-petals {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #FF69B4, #FF1493);
+            border-radius: 50%;
+            top: 0;
+            left: 5px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .flower-petals:before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #FFD700;
+            border-radius: 50%;
+            top: 6px;
+            left: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .flower-leaves {
+            position: absolute;
+            width: 12px;
+            height: 8px;
+            background: #32CD32;
+            border-radius: 50%;
+            bottom: 15px;
+            left: -4px;
+        }
+
+        .flower-leaves.right {
+            left: 18px;
+        }
+
+        /* House */
+        .house {
+            position: absolute;
+            width: 120px;
+            height: 80px;
+            background: linear-gradient(45deg, #F5DEB3, #DEB887);
+            border-radius: 8px;
+            z-index: 10;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .house-roof {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 60px solid transparent;
+            border-right: 60px solid transparent;
+            border-bottom: 40px solid #8B4513;
+            top: -40px;
+        }
+
+        .house-door {
+            position: absolute;
+            width: 20px;
+            height: 30px;
+            background: #8B4513;
+            border-radius: 3px;
+            bottom: 0;
+            left: 50px;
+        }
+
+        .house-window {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: #87CEEB;
+            border-radius: 3px;
+            top: 20px;
+            left: 20px;
+            box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .house-window.right {
+            left: 85px;
+        }
+
+        /* Picket fence */
+        .fence {
+            position: absolute;
+            width: 400px;
+            height: 30px;
+            z-index: 8;
+        }
+
+        .fence-post {
+            position: absolute;
+            width: 6px;
+            height: 30px;
+            background: #FFFFFF;
+            border-radius: 3px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .fence-rail {
+            position: absolute;
+            width: 400px;
+            height: 4px;
+            background: #FFFFFF;
+            border-radius: 2px;
+            top: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+
+        .fence-rail.bottom {
+            top: 20px;
+        }
+
+        /* Garden elements */
+        .garden-bed {
+            position: absolute;
+            border-radius: 15px;
+            z-index: 5;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+        }
+
+        .garden-bed.flowers {
+            background: linear-gradient(45deg, #FFB6C1, #FFC0CB);
+        }
+
+        .garden-bed.vegetables {
+            background: linear-gradient(45deg, #90EE90, #98FB98);
+        }
+
+        .garden-bed.herbs {
+            background: linear-gradient(45deg, #F0E68C, #FFFFE0);
+        }
+
+        /* Individual flowers */
+        .garden-flower {
+            position: absolute;
+            z-index: 12;
+        }
+
+        .garden-flower-stem {
+            position: absolute;
+            width: 3px;
+            height: 20px;
+            background: #228B22;
+            border-radius: 2px;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+
+        .garden-flower-petals {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            top: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .garden-flower.red .garden-flower-petals { background: radial-gradient(circle, #FF69B4, #DC143C); }
+        .garden-flower.yellow .garden-flower-petals { background: radial-gradient(circle, #FFFF00, #FFD700); }
+        .garden-flower.blue .garden-flower-petals { background: radial-gradient(circle, #87CEEB, #4169E1); }
+        .garden-flower.purple .garden-flower-petals { background: radial-gradient(circle, #DDA0DD, #9370DB); }
+        .garden-flower.orange .garden-flower-petals { background: radial-gradient(circle, #FFA500, #FF8C00); }
+
+        /* Trees */
+        .tree {
+            position: absolute;
+            z-index: 9;
+        }
+
+        .tree-trunk {
+            width: 12px;
+            height: 40px;
+            background: linear-gradient(to bottom, #8B4513, #A0522D);
+            margin: 0 auto;
+            border-radius: 3px;
+        }
+
+        .tree-leaves {
+            width: 50px;
+            height: 60px;
+            background: linear-gradient(45deg, #228B22, #32CD32);
+            border-radius: 50%;
+            margin: -30px auto 0;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Butterfly */
+        .butterfly {
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            z-index: 13;
+        }
+
+        .butterfly-body {
+            position: absolute;
+            width: 3px;
+            height: 12px;
+            background: #333;
+            border-radius: 2px;
+            top: 1.5px;
+            left: 8.5px;
+        }
+
+        .butterfly-wing {
+            position: absolute;
+            width: 8px;
+            height: 6px;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        }
+
+        .butterfly-wing.left {
+            background: linear-gradient(45deg, #FF69B4, #FF1493);
+            left: 0;
+            top: 2px;
+        }
+
+        .butterfly-wing.right {
+            background: linear-gradient(45deg, #87CEEB, #4169E1);
+            right: 0;
+            top: 2px;
+        }
+
+        /* UI */
+        #coordinates {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #98FB98;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 20;
+            border: 1px solid #98FB98;
+        }
+
+        #instructions {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #98FB98;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 20;
+            border: 1px solid #98FB98;
+        }
+
+        /* Pollen trail */
+        .pollen {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(255, 215, 0, 0.6);
+            border-radius: 50%;
+            z-index: 14;
+            pointer-events: none;
+        }
+
+        /* Butterfly animation */
+        @keyframes butterflyFlutter {
+            0% { transform: translateX(0px) translateY(0px) rotate(0deg); }
+            25% { transform: translateX(15px) translateY(-5px) rotate(5deg); }
+            50% { transform: translateX(30px) translateY(0px) rotate(0deg); }
+            75% { transform: translateX(45px) translateY(-5px) rotate(-5deg); }
+            100% { transform: translateX(60px) translateY(0px) rotate(0deg); }
+        }
+
+        .butterfly {
+            animation: butterflyFlutter 8s infinite ease-in-out;
+        }
+
+        .butterfly:nth-child(2n) {
+            animation-delay: -2s;
+        }
+
+        .butterfly:nth-child(3n) {
+            animation-delay: -4s;
+        }
+
+        .butterfly:nth-child(4n) {
+            animation-delay: -6s;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Player flower -->
+        <div id="flower">
+            <div class="flower-stem"></div>
+            <div class="flower-petals"></div>
+            <div class="flower-leaves"></div>
+            <div class="flower-leaves right"></div>
+        </div>
+
+        <!-- UI -->
+        <div id="coordinates">Position: (0, 0)</div>
+        <div id="instructions">Use Arrow Keys to move around the garden! Press Spacebar to plant flowers!</div>
+    </div>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin();
+
+        // Game state
+        let flowerX = window.innerWidth / 2; // Start in center of garden
+        let flowerY = window.innerHeight / 2;
+        let flowerSpeedX = 0;
+        let flowerSpeedY = 0;
+        let keys = {};
+        let pollen = [];
+        let plantedFlowers = [];
+
+        // Elements
+        const flower = document.getElementById('flower');
+        const coordinates = document.getElementById('coordinates');
+        const gameContainer = document.getElementById('game-container');
+
+        // Garden boundaries
+        const GARDEN_LEFT = 50;
+        const GARDEN_RIGHT = window.innerWidth - 50;
+        const GARDEN_TOP = 50;
+        const GARDEN_BOTTOM = window.innerHeight - 50;
+        const VIEWPORT_WIDTH = window.innerWidth;
+        const VIEWPORT_HEIGHT = window.innerHeight;
+
+        // Generate initial garden elements
+        function generateGarden() {
+            // Top fence
+                const topFence = document.createElement('div');
+                topFence.className = 'fence';
+                topFence.style.left = '50px';
+                topFence.style.top = '50px';
+                topFence.style.width = (window.innerWidth - 100) + 'px';
+                
+                const numPosts = Math.floor((window.innerWidth - 100) / 20);
+                for (let i = 0; i < numPosts; i++) {
+                    const post = document.createElement('div');
+                    post.className = 'fence-post';
+                    post.style.left = (i * 20) + 'px';
+                    topFence.appendChild(post);
+                }
+                
+                const topRail = document.createElement('div');
+                topRail.className = 'fence-rail';
+                topRail.style.width = (window.innerWidth - 100) + 'px';
+                const bottomRail = document.createElement('div');
+                bottomRail.className = 'fence-rail bottom';
+                bottomRail.style.width = (window.innerWidth - 100) + 'px';
+                topFence.appendChild(topRail);
+                topFence.appendChild(bottomRail);
+                gameContainer.appendChild(topFence);
+
+                // Bottom fence
+                const bottomFence = document.createElement('div');
+                bottomFence.className = 'fence';
+                bottomFence.style.left = '50px';
+                bottomFence.style.top = (window.innerHeight - 80) + 'px';
+                bottomFence.style.width = (window.innerWidth - 100) + 'px';
+                
+                for (let i = 0; i < numPosts; i++) {
+                    const post = document.createElement('div');
+                    post.className = 'fence-post';
+                    post.style.left = (i * 20) + 'px';
+                    bottomFence.appendChild(post);
+                }
+                
+                const topRail2 = document.createElement('div');
+                topRail2.className = 'fence-rail';
+                topRail2.style.width = (window.innerWidth - 100) + 'px';
+                const bottomRail2 = document.createElement('div');
+                bottomRail2.className = 'fence-rail bottom';
+                bottomRail2.style.width = (window.innerWidth - 100) + 'px';
+                bottomFence.appendChild(topRail2);
+                bottomFence.appendChild(bottomRail2);
+                gameContainer.appendChild(bottomFence);
+
+                // Left fence
+                const leftFence = document.createElement('div');
+                leftFence.className = 'fence';
+                leftFence.style.left = '50px';
+                leftFence.style.top = '50px';
+                leftFence.style.width = '30px';
+                leftFence.style.height = (window.innerHeight - 100) + 'px';
+                
+                const numVerticalPosts = Math.floor((window.innerHeight - 100) / 20);
+                for (let i = 0; i < numVerticalPosts; i++) {
+                    const post = document.createElement('div');
+                    post.className = 'fence-post';
+                    post.style.left = '12px';
+                    post.style.top = (i * 20) + 'px';
+                    leftFence.appendChild(post);
+                }
+                
+                const leftRail1 = document.createElement('div');
+                leftRail1.className = 'fence-rail';
+                leftRail1.style.width = '30px';
+                leftRail1.style.top = '100px';
+                const leftRail2 = document.createElement('div');
+                leftRail2.className = 'fence-rail bottom';
+                leftRail2.style.width = '30px';
+                leftRail2.style.top = '200px';
+                leftFence.appendChild(leftRail1);
+                leftFence.appendChild(leftRail2);
+                gameContainer.appendChild(leftFence);
+
+                // Right fence
+                const rightFence = document.createElement('div');
+                rightFence.className = 'fence';
+                rightFence.style.left = (window.innerWidth - 80) + 'px';
+                rightFence.style.top = '50px';
+                rightFence.style.width = '30px';
+                rightFence.style.height = (window.innerHeight - 100) + 'px';
+                
+                for (let i = 0; i < numVerticalPosts; i++) {
+                    const post = document.createElement('div');
+                    post.className = 'fence-post';
+                    post.style.left = '12px';
+                    post.style.top = (i * 20) + 'px';
+                    rightFence.appendChild(post);
+                }
+                
+                const rightRail1 = document.createElement('div');
+                rightRail1.className = 'fence-rail';
+                rightRail1.style.width = '30px';
+                rightRail1.style.top = '100px';
+                const rightRail2 = document.createElement('div');
+                rightRail2.className = 'fence-rail bottom';
+                rightRail2.style.width = '30px';
+                rightRail2.style.top = '200px';
+                rightFence.appendChild(rightRail1);
+                rightFence.appendChild(rightRail2);
+                gameContainer.appendChild(rightFence);
+
+                // House in the center
+                const house = document.createElement('div');
+                house.className = 'house';
+                house.style.left = (window.innerWidth / 2 - 60) + 'px';
+                house.style.top = (window.innerHeight / 2 - 40) + 'px';
+                
+                const roof = document.createElement('div');
+                roof.className = 'house-roof';
+                const door = document.createElement('div');
+                door.className = 'house-door';
+                const window1 = document.createElement('div');
+                window1.className = 'house-window';
+                const window2 = document.createElement('div');
+                window2.className = 'house-window right';
+                
+                house.appendChild(roof);
+                house.appendChild(door);
+                house.appendChild(window1);
+                house.appendChild(window2);
+                gameContainer.appendChild(house);
+
+            // Generate garden beds
+            for (let i = 0; i < 6; i++) {
+                const bed = document.createElement('div');
+                const bedTypes = ['flowers', 'vegetables', 'herbs'];
+                const bedType = bedTypes[Math.floor(Math.random() * 3)];
+                bed.className = `garden-bed ${bedType}`;
+                bed.style.left = (Math.random() * (window.innerWidth - 200) + 100) + 'px';
+                bed.style.top = (Math.random() * (window.innerHeight - 200) + 100) + 'px';
+                bed.style.width = (Math.random() * 40 + 80) + 'px';
+                bed.style.height = (Math.random() * 40 + 60) + 'px';
+                gameContainer.appendChild(bed);
+            }
+
+            // Generate individual flowers
+            for (let i = 0; i < 15; i++) {
+                const gardenFlower = document.createElement('div');
+                const flowerColors = ['red', 'yellow', 'blue', 'purple', 'orange'];
+                const color = flowerColors[Math.floor(Math.random() * 5)];
+                gardenFlower.className = `garden-flower ${color}`;
+                gardenFlower.style.left = (Math.random() * (window.innerWidth - 200) + 100) + 'px';
+                gardenFlower.style.top = (Math.random() * (window.innerHeight - 200) + 100) + 'px';
+                
+                const stem = document.createElement('div');
+                stem.className = 'garden-flower-stem';
+                const petals = document.createElement('div');
+                petals.className = 'garden-flower-petals';
+                
+                gardenFlower.appendChild(stem);
+                gardenFlower.appendChild(petals);
+                gameContainer.appendChild(gardenFlower);
+            }
+
+            // Generate trees
+            for (let i = 0; i < 4; i++) {
+                const tree = document.createElement('div');
+                tree.className = 'tree';
+                tree.style.left = (Math.random() * (window.innerWidth - 200) + 100) + 'px';
+                tree.style.top = (Math.random() * (window.innerHeight - 200) + 100) + 'px';
+                
+                const trunk = document.createElement('div');
+                trunk.className = 'tree-trunk';
+                const leaves = document.createElement('div');
+                leaves.className = 'tree-leaves';
+                
+                tree.appendChild(trunk);
+                tree.appendChild(leaves);
+                gameContainer.appendChild(tree);
+            }
+
+            // Generate butterflies
+            for (let i = 0; i < 8; i++) {
+                const butterfly = document.createElement('div');
+                butterfly.className = 'butterfly';
+                butterfly.style.left = (Math.random() * (window.innerWidth - 200) + 100) + 'px';
+                butterfly.style.top = (Math.random() * (window.innerHeight - 200) + 100) + 'px';
+                
+                const body = document.createElement('div');
+                body.className = 'butterfly-body';
+                const wingLeft = document.createElement('div');
+                wingLeft.className = 'butterfly-wing left';
+                const wingRight = document.createElement('div');
+                wingRight.className = 'butterfly-wing right';
+                
+                butterfly.appendChild(body);
+                butterfly.appendChild(wingLeft);
+                butterfly.appendChild(wingRight);
+                gameContainer.appendChild(butterfly);
+            }
+        }
+
+        // Create pollen trail effect
+        function createPollen() {
+            const pollenParticle = document.createElement('div');
+            pollenParticle.className = 'pollen';
+            pollenParticle.style.left = (flowerX + 15) + 'px';
+            pollenParticle.style.top = (flowerY + 20) + 'px';
+            gameContainer.appendChild(pollenParticle);
+            pollen.push(pollenParticle);
+
+            // Fade out and remove pollen
+            gsap.to(pollenParticle, {
+                opacity: 0,
+                scale: 0.5,
+                duration: 4,
+                onComplete: () => {
+                    if (gameContainer.contains(pollenParticle)) {
+                        gameContainer.removeChild(pollenParticle);
+                        pollen.splice(pollen.indexOf(pollenParticle), 1);
+                    }
+                }
+            });
+        }
+
+        // Plant a new flower
+        function plantFlower() {
+            const newFlower = document.createElement('div');
+            const flowerColors = ['red', 'yellow', 'blue', 'purple', 'orange'];
+            const color = flowerColors[Math.floor(Math.random() * 5)];
+            newFlower.className = `garden-flower ${color}`;
+            newFlower.style.left = flowerX + 'px';
+            newFlower.style.top = flowerY + 'px';
+            
+            const stem = document.createElement('div');
+            stem.className = 'garden-flower-stem';
+            const petals = document.createElement('div');
+            petals.className = 'garden-flower-petals';
+            petals.style.top = '-6px'; // Ensure petals are positioned correctly above stem
+            
+            newFlower.appendChild(stem);
+            newFlower.appendChild(petals);
+            gameContainer.appendChild(newFlower);
+            plantedFlowers.push(newFlower);
+
+            // Add planting animation
+            gsap.fromTo(newFlower, 
+                { scale: 0, opacity: 0 },
+                { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.7)" }
+            );
+        }
+
+        // Update flower position within garden boundaries
+        function updateFlower() {
+            // Handle flower movement
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                flowerSpeedY = Math.max(flowerSpeedY - 0.6, -3);
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                flowerSpeedY = Math.min(flowerSpeedY + 0.6, 3);
+            } else {
+                flowerSpeedY *= 0.9; // Garden friction
+            }
+
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                flowerSpeedX = Math.max(flowerSpeedX - 0.6, -3);
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                flowerSpeedX = Math.min(flowerSpeedX + 0.6, 3);
+            } else {
+                flowerSpeedX *= 0.9; // Garden friction
+            }
+
+            // Update flower position with boundary constraints
+            flowerX += flowerSpeedX;
+            flowerY += flowerSpeedY;
+
+            // Keep flower within garden boundaries
+            flowerX = Math.max(GARDEN_LEFT, Math.min(GARDEN_RIGHT - 30, flowerX));
+            flowerY = Math.max(GARDEN_TOP, Math.min(GARDEN_BOTTOM - 40, flowerY));
+
+            // Update flower visual position
+            flower.style.left = flowerX + 'px';
+            flower.style.top = flowerY + 'px';
+
+            // Create pollen trail when moving
+            const totalSpeed = Math.sqrt(flowerSpeedX * flowerSpeedX + flowerSpeedY * flowerSpeedY);
+            if (totalSpeed > 0.3) {
+                createPollen();
+            }
+
+            // Update coordinates display
+            coordinates.textContent = `Position: (${Math.round(flowerX)}, ${Math.round(flowerY)})`;
+
+            // Add visual feedback when moving
+            if (totalSpeed > 0.5) {
+                gsap.to(flower, {
+                    scale: 1.1,
+                    duration: 0.1,
+                    yoyo: true,
+                    repeat: 1
+                });
+            }
+        }
+
+        // Event listeners for keyboard input
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            
+            // Plant flower on spacebar
+            if (e.key === ' ') {
+                e.preventDefault();
+                plantFlower();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Game loop
+        function gameLoop() {
+            updateFlower();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Initialize garden and start the game
+        generateGarden();
+        gameLoop();
+    </script>
+</body>
+</html>

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bowing Man</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        /* Basic styling for the body to center the app */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* The main container for the app, styled as a square */
+        #app-container {
+            width: 400px;
+            height: 400px;
+            background-color: #ffffff;
+            border: 2px solid #333;
+            border-radius: 12px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden; /* Ensures elements don't go outside the container */
+        }
+
+        /* The container for the man, allowing for positioning */
+        #man {
+            position: absolute;
+            bottom: 50px; /* Give space for feet */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 280px;
+        }
+
+        /* Shared styles for body parts */
+        .body-part {
+            position: absolute;
+            background-color: #1a1a1a; /* Black suit color */
+            transform-origin: bottom center;
+        }
+
+        /* --- ARTICULATED BODY PARTS --- */
+
+        #feet {
+            width: 74px;
+            height: 8px;
+            background-color: #111;
+            bottom: -50px;
+            left: 13px;
+            border-radius: 4px;
+        }
+
+        #lower-legs {
+            width: 25px;
+            height: 60px;
+            bottom: -42px;
+            left: 37.5px;
+            border-radius: 5px 5px 0 0;
+            transform: rotate(0deg);
+        }
+
+        #upper-legs {
+            width: 60px;
+            height: 60px;
+            bottom: 18px;
+            left: 20px;
+            border-radius: 8px 8px 0 0;
+            transform: rotate(0deg);
+        }
+
+        /* Torso is now a container for the upper body */
+        #torso {
+            width: 70px;
+            height: 110px;
+            top: 78px;
+            left: 15px;
+            border-radius: 10px 10px 0 0;
+            position: relative; /* Acts as a positioning context for children */
+        }
+
+        /* Head, hat, and arm are positioned relative to the torso */
+        #head {
+            width: 50px;
+            height: 50px;
+            background-color: #f2d4b7; /* Skin tone */
+            border: 2px solid #1a1a1a;
+            border-radius: 50%;
+            top: -45px; /* Position relative to torso's top */
+            left: 10px;
+            transform-origin: bottom center;
+        }
+
+        #hat {
+            width: 60px;
+            height: 15px;
+            background-color: #1a1a1a;
+            border-radius: 5px 5px 0 0;
+            position: absolute;
+            top: -65px; /* Adjusted to touch the head */
+            left: 5px;
+            transform-origin: bottom center;
+        }
+        
+        #hat-top {
+            width: 40px;
+            height: 20px;
+            background-color: #1a1a1a;
+            position: absolute;
+            bottom: 15px;
+            left: 10px;
+            border-radius: 3px 3px 0 0;
+        }
+
+        #arm {
+            width: 20px;
+            height: 80px;
+            background-color: #1a1a1a;
+            top: 5px; /* Position relative to torso's top */
+            left: -10px;
+            border-radius: 10px;
+            transform: rotate(0deg);
+            transform-origin: top center;
+        }
+
+        #right-arm {
+            width: 20px;
+            height: 70px;
+            background-color: #1a1a1a;
+            top: 10px; /* Position relative to torso's top */
+            right: -15px;
+            border-radius: 10px;
+            transform: rotate(0deg);
+            transform-origin: top center;
+        }
+        
+        #book {
+            width: 45px;
+            height: 55px;
+            background-color: #8B4513; /* Brown color */
+            border: 2px solid #654321;
+            position: absolute;
+            bottom: -40px;
+            right: -10px;
+            border-radius: 3px;
+            transform: rotate(15deg);
+        }
+        
+        .book-line {
+            width: 70%;
+            height: 1px;
+            background-color: #654321;
+            margin: 8px auto;
+        }
+        
+
+
+        /* Add some subtle shadows for more lifelike appearance */
+        .body-part {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        #head {
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+        }
+        
+        #hat {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <div id="man">
+            <div id="feet" class="body-part"></div>
+            <div id="lower-legs" class="body-part"></div>
+            <div id="upper-legs" class="body-part"></div>
+            <!-- Torso now contains all upper body parts -->
+            <div id="torso" class="body-part">
+                <div id="head" class="body-part"></div>
+                <div id="hat">
+                    <div id="hat-top"></div>
+                </div>
+                <div id="arm"></div>
+                <div id="right-arm">
+                    <div id="book">
+                        <div class="book-line"></div>
+                        <div class="book-line"></div>
+                        <div class="book-line"></div>
+                        <div class="book-line"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin();
+
+        const manContainer = document.getElementById('app-container');
+        const man = document.getElementById('man');
+        let isAnimating = false;
+
+        // Get all the body parts
+        const torso = document.getElementById('torso');
+        const upperLegs = document.getElementById('upper-legs');
+        const lowerLegs = document.getElementById('lower-legs');
+        const head = document.getElementById('head');
+        const hat = document.getElementById('hat');
+        const arm = document.getElementById('arm');
+        const rightArm = document.getElementById('right-arm');
+        const book = document.getElementById('book');
+
+        // Create a timeline for smooth, coordinated animations
+        const bowTimeline = gsap.timeline({
+            paused: true,
+            onComplete: () => {
+                isAnimating = false;
+            }
+        });
+
+        // Build the animation sequence
+        bowTimeline
+            // Phase 1: Knee bending with torso lowering
+            .to([upperLegs, lowerLegs, torso, head, hat, arm, rightArm, book], {
+                duration: 0.6,
+                y: 20,
+                ease: "power2.out",
+                stagger: 0.05
+            })
+            .to([upperLegs, lowerLegs], {
+                duration: 0.4,
+                rotation: (i) => i === 0 ? -15 : 15,
+                ease: "power2.inOut",
+                stagger: 0.1
+            }, "-=0.3")
+            
+            // Phase 2: Deep bow with organic movement
+            .to(torso, {
+                duration: 1.2,
+                rotation: 85,
+                ease: "power3.inOut"
+            }, "-=0.2")
+            .to([head, hat], {
+                duration: 1.2,
+                rotation: 85,
+                ease: "power3.inOut"
+            }, "-=1.2")
+            .to([arm, rightArm, book], {
+                duration: 1.2,
+                rotation: 60,
+                ease: "power3.inOut"
+            }, "-=1.2")
+            
+            // Phase 3: Return to standing with natural deceleration
+            .to([torso, head, hat, arm, rightArm, book], {
+                duration: 1.0,
+                rotation: 0,
+                ease: "power2.out"
+            })
+            .to([upperLegs, lowerLegs, torso, head, hat, arm, rightArm, book], {
+                duration: 0.8,
+                y: 0,
+                ease: "power2.out",
+                stagger: 0.05
+            }, "-=0.5");
+
+        manContainer.addEventListener('click', () => {
+            if (isAnimating) return;
+            
+            isAnimating = true;
+            bowTimeline.restart();
+        });
+
+        // Add some subtle breathing animation when idle
+        const breathingTimeline = gsap.timeline({ repeat: -1, yoyo: true });
+        breathingTimeline.to([torso, head, hat], {
+            duration: 3,
+            y: -2,
+            ease: "power1.inOut"
+        });
+
+        // Add subtle arm sway for both arms
+        const armSwayTimeline = gsap.timeline({ repeat: -1, yoyo: true });
+        armSwayTimeline.to([arm, rightArm], {
+            duration: 4,
+            rotation: (i) => i === 0 ? -5 : 5,
+            ease: "power1.inOut"
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moon Blasting Through Space</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(ellipse at center, #0B1426 0%, #1a1a2e 50%, #16213e 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Moon */
+        #moon {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #f4f4f4, #e6e6e6, #d4d4d4);
+            border-radius: 50%;
+            z-index: 15;
+            box-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.3),
+                inset -5px -5px 15px rgba(0, 0, 0, 0.3),
+                inset 5px 5px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        /* Moon craters */
+        .crater {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 50%;
+        }
+
+        .crater.large {
+            width: 20px;
+            height: 20px;
+            top: 15px;
+            left: 20px;
+        }
+
+        .crater.medium {
+            width: 12px;
+            height: 12px;
+            top: 45px;
+            right: 15px;
+        }
+
+        .crater.small {
+            width: 8px;
+            height: 8px;
+            top: 25px;
+            right: 25px;
+        }
+
+        /* Stars */
+        .star {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: white;
+            border-radius: 50%;
+            z-index: 1;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        .star.bright {
+            width: 3px;
+            height: 3px;
+            box-shadow: 0 0 4px white;
+        }
+
+        .star.distant {
+            width: 1px;
+            height: 1px;
+            opacity: 0.6;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        /* Planets */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            z-index: 5;
+        }
+
+        .planet.earth-like {
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            box-shadow: 0 0 15px rgba(74, 144, 226, 0.4);
+        }
+
+        .planet.gas-giant {
+            background: linear-gradient(45deg, #ff6b35, #f7931e);
+            box-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+        }
+
+        .planet.ice-planet {
+            background: linear-gradient(45deg, #87ceeb, #b0e0e6);
+            box-shadow: 0 0 15px rgba(135, 206, 235, 0.4);
+        }
+
+        /* Asteroids */
+        .asteroid {
+            position: absolute;
+            background: #8b7355;
+            border-radius: 20%;
+            z-index: 8;
+            box-shadow: 0 0 5px rgba(139, 115, 85, 0.3);
+        }
+
+        /* Nebula */
+        .nebula {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.3;
+            z-index: 2;
+            filter: blur(20px);
+        }
+
+        .nebula.purple {
+            background: radial-gradient(circle, #8a2be2, transparent);
+        }
+
+        .nebula.blue {
+            background: radial-gradient(circle, #4169e1, transparent);
+        }
+
+        .nebula.pink {
+            background: radial-gradient(circle, #ff69b4, transparent);
+        }
+
+        /* UI */
+        #speed-meter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ff88;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 18px;
+            z-index: 20;
+            border: 1px solid #00ff88;
+        }
+
+        #instructions {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #00ff88;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 20;
+            border: 1px solid #00ff88;
+        }
+
+        /* Trails */
+        .trail {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            z-index: 14;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Moon -->
+        <div id="moon">
+            <div class="crater large"></div>
+            <div class="crater medium"></div>
+            <div class="crater small"></div>
+        </div>
+
+        <!-- Stars -->
+        <div class="star bright" style="left: 10%; top: 15%;"></div>
+        <div class="star" style="left: 25%; top: 8%;"></div>
+        <div class="star distant" style="left: 40%; top: 12%;"></div>
+        <div class="star bright" style="left: 60%; top: 20%;"></div>
+        <div class="star" style="left: 75%; top: 10%;"></div>
+        <div class="star distant" style="left: 85%; top: 18%;"></div>
+        <div class="star bright" style="left: 15%; top: 35%;"></div>
+        <div class="star" style="left: 35%; top: 45%;"></div>
+        <div class="star distant" style="left: 55%; top: 40%;"></div>
+        <div class="star bright" style="left: 80%; top: 35%;"></div>
+        <div class="star" style="left: 5%; top: 60%;"></div>
+        <div class="star distant" style="left: 30%; top: 70%;"></div>
+        <div class="star bright" style="left: 65%; top: 65%;"></div>
+        <div class="star" style="left: 90%; top: 60%;"></div>
+        <div class="star distant" style="left: 20%; top: 85%;"></div>
+        <div class="star bright" style="left: 50%; top: 80%;"></div>
+        <div class="star" style="left: 70%; top: 85%;"></div>
+
+        <!-- Planets -->
+        <div class="planet earth-like" style="left: 200px; top: 100px; width: 60px; height: 60px;"></div>
+        <div class="planet gas-giant" style="left: 500px; top: 150px; width: 80px; height: 80px;"></div>
+        <div class="planet ice-planet" style="left: 800px; top: 80px; width: 50px; height: 50px;"></div>
+
+        <!-- Asteroids -->
+        <div class="asteroid" style="left: 300px; top: 200px; width: 25px; height: 20px;"></div>
+        <div class="asteroid" style="left: 600px; top: 120px; width: 15px; height: 12px;"></div>
+        <div class="asteroid" style="left: 900px; top: 180px; width: 20px; height: 18px;"></div>
+        <div class="asteroid" style="left: 400px; top: 300px; width: 18px; height: 15px;"></div>
+        <div class="asteroid" style="left: 700px; top: 250px; width: 22px; height: 19px;"></div>
+
+        <!-- Nebulas -->
+        <div class="nebula purple" style="left: 150px; top: 50px; width: 200px; height: 150px;"></div>
+        <div class="nebula blue" style="left: 600px; top: 100px; width: 180px; height: 120px;"></div>
+        <div class="nebula pink" style="left: 850px; top: 200px; width: 160px; height: 100px;"></div>
+
+        <!-- UI -->
+        <div id="speed-meter">Speed: 0 km/s</div>
+        <div id="instructions">Use Arrow Keys to blast through space!</div>
+    </div>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin();
+
+        // Game state
+        let moonX = 100;
+        let moonY = 300;
+        let moonSpeedX = 0;
+        let moonSpeedY = 0;
+        let keys = {};
+        let animations = [];
+        let trails = [];
+
+        // Elements
+        const moon = document.getElementById('moon');
+        const stars = document.querySelectorAll('.star');
+        const planets = document.querySelectorAll('.planet');
+        const asteroids = document.querySelectorAll('.asteroid');
+        const nebulas = document.querySelectorAll('.nebula');
+        const speedMeter = document.getElementById('speed-meter');
+        const gameContainer = document.getElementById('game-container');
+
+        // Initialize animations - all paused initially
+        function initAnimations() {
+            // Stars animation (paused)
+            stars.forEach((star, index) => {
+                const anim = gsap.to(star, {
+                    x: -50,
+                    duration: 20 + Math.random() * 10,
+                    repeat: -1,
+                    ease: "none",
+                    delay: index * 0.2,
+                    paused: true
+                });
+                animations.push(anim);
+            });
+
+            // Planets animation (paused)
+            planets.forEach((planet, index) => {
+                const anim = gsap.to(planet, {
+                    x: -100,
+                    duration: 30 + Math.random() * 15,
+                    repeat: -1,
+                    ease: "none",
+                    delay: index * 0.5,
+                    paused: true
+                });
+                animations.push(anim);
+            });
+
+            // Asteroids animation (paused)
+            asteroids.forEach((asteroid, index) => {
+                const anim = gsap.to(asteroid, {
+                    x: -80,
+                    duration: 25 + Math.random() * 10,
+                    repeat: -1,
+                    ease: "none",
+                    delay: index * 0.3,
+                    paused: true
+                });
+                animations.push(anim);
+            });
+
+            // Nebulas animation (paused)
+            nebulas.forEach((nebula, index) => {
+                const anim = gsap.to(nebula, {
+                    x: -60,
+                    duration: 40 + Math.random() * 20,
+                    repeat: -1,
+                    ease: "none",
+                    delay: index * 0.8,
+                    paused: true
+                });
+                animations.push(anim);
+            });
+        }
+
+        // Create trail effect
+        function createTrail() {
+            const trail = document.createElement('div');
+            trail.className = 'trail';
+            trail.style.left = (moonX + 40) + 'px';
+            trail.style.top = (moonY + 40) + 'px';
+            gameContainer.appendChild(trail);
+            trails.push(trail);
+
+            // Fade out and remove trail
+            gsap.to(trail, {
+                opacity: 0,
+                scale: 0.5,
+                duration: 1,
+                onComplete: () => {
+                    gameContainer.removeChild(trail);
+                    trails.splice(trails.indexOf(trail), 1);
+                }
+            });
+        }
+
+        // Update moon position and animations
+        function updateMoon() {
+            // Handle moon movement
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                moonSpeedY = Math.max(moonSpeedY - 0.8, -4);
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                moonSpeedY = Math.min(moonSpeedY + 0.8, 4);
+            } else {
+                moonSpeedY *= 0.95; // Space friction
+            }
+
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                moonSpeedX = Math.max(moonSpeedX - 0.8, -4);
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                moonSpeedX = Math.min(moonSpeedX + 0.8, 4);
+            } else {
+                moonSpeedX *= 0.95; // Space friction
+            }
+
+            // Update moon position
+            moonX += moonSpeedX;
+            moonY += moonSpeedY;
+
+            // Keep moon within bounds
+            moonX = Math.max(0, Math.min(moonX, window.innerWidth - 80));
+            moonY = Math.max(0, Math.min(moonY, window.innerHeight - 80));
+
+            // Apply position to moon
+            moon.style.left = moonX + 'px';
+            moon.style.top = moonY + 'px';
+
+            // Create trail effect when moving
+            const totalSpeed = Math.sqrt(moonSpeedX * moonSpeedX + moonSpeedY * moonSpeedY);
+            if (totalSpeed > 0.5) {
+                createTrail();
+            }
+
+            // Update speed meter
+            speedMeter.textContent = `Speed: ${Math.round(totalSpeed * 50)} km/s`;
+
+            // Control animations based on movement
+            if (totalSpeed > 0.1) {
+                // Start/resume animations
+                animations.forEach(anim => {
+                    if (anim.paused()) {
+                        anim.resume();
+                    }
+                    // Update speed based on moon movement
+                    anim.duration(anim._duration / (1 + totalSpeed * 0.05));
+                });
+            } else {
+                // Pause animations when not moving
+                animations.forEach(anim => {
+                    if (!anim.paused()) {
+                        anim.pause();
+                    }
+                });
+            }
+
+            // Add visual feedback when moving
+            if (totalSpeed > 0.5) {
+                gsap.to(moon, {
+                    scale: 1.05,
+                    duration: 0.1,
+                    yoyo: true,
+                    repeat: 1
+                });
+            }
+        }
+
+        // Event listeners for keyboard input
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Game loop
+        function gameLoop() {
+            updateMoon();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game
+        initAnimations();
+        gameLoop();
+    </script>
+</body>
+</html>

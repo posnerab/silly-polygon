@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>World of Mike and Ikes</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden; /* Prevent scrollbars */
+            background-color: #f0f0f0; /* Light background */
+            display: flex;
+            flex-direction: column; /* Arrange items vertically */
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh; /* Full viewport height */
+            font-family: "Inter", sans-serif; /* Use Inter font */
+        }
+
+        canvas {
+            background-color: #e0e0e0; /* Canvas background */
+            display: block;
+            border-radius: 15px; /* Rounded corners for the canvas */
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); /* Soft shadow */
+            max-width: 95vw; /* Max width to fit most screens */
+            max-height: 80vh; /* Max height to fit most screens, leaving space for buttons */
+            width: 100%; /* Make canvas responsive */
+            height: 100%; /* Make canvas responsive */
+            margin-bottom: 20px; /* Space between canvas and buttons */
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px; /* Space between buttons */
+            margin-top: 10px;
+        }
+
+        .control-button {
+            background-color: #6A5ACD; /* SlateBlue */
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px; /* Rounded corners for button */
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .control-button:hover {
+            background-color: #5a4aae;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Basic message box styling for instructions */
+        .modal-box {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(0, 0, 0, 0.85); /* Darker, slightly transparent background */
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 1.1em;
+            z-index: 1000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            display: none; /* Hidden by default */
+            max-width: 80vw; /* Max width for readability */
+            max-height: 80vh; /* Max height for readability */
+            overflow-y: auto; /* Enable scrolling if content is too long */
+        }
+
+        .modal-box p {
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-box button {
+            background-color: #4CAF50; /* Green */
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px; /* Rounded corners for button */
+            cursor: pointer;
+            font-size: 1em;
+            margin-top: 15px;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .modal-box button:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="controls">
+        <button id="shakeScreenButton" class="control-button">Shake Screen 🍬</button>
+        <button id="launchUpwardsButton" class="control-button">Launch Upwards 🚀</button>
+        <button id="clearCandiesButton" class="control-button">Clear Candies</button>
+    </div>
+
+    <div id="instruction-box" class="modal-box">
+        <p>Click anywhere on the screen to add Mike and Ikes!</p>
+        <button id="close-instructions">Got It!</button>
+    </div>
+
+    <script>
+        // Get the canvas element and its 2D rendering context
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // Array to hold all the Mike and Ike candies
+        const candies = [];
+
+        // Global physics parameters
+        // Reduced gravity for floatier movement
+        const gravity = 0.2;
+        // Increased bounce factor for higher bounces
+        const bounceFactor = 0.9;
+
+        // Function to get a random color
+        function getRandomColor() {
+            const colors = [
+                '#FF6347', // Tomato (Red)
+                '#FFD700', // Gold (Yellow)
+                '#6A5ACD', // SlateBlue (Purple)
+                '#3CB371', // MediumSeaGreen (Green)
+                '#FF69B4', // HotPink (Pink)
+                '#1E90FF', // DodgerBlue (Blue)
+                '#BA55D3', // MediumOrchid (Light Purple)
+                '#FF4500', // OrangeRed (Orange)
+                '#ADFF2F', // GreenYellow (Lime Green)
+                '#DC143C'  // Crimson (Dark Red)
+            ];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Mike and Ike Candy class
+        class Candy {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.initialRadius = Math.random() * 10 + 15; // Base size
+                this.radius = this.initialRadius;
+                this.color = getRandomColor();
+                this.dx = (Math.random() - 0.5) * 10; // Random horizontal velocity
+                this.dy = (Math.random() - 0.5) * 10; // Random vertical velocity
+                this.rotation = 0; // Initial rotation angle
+                this.rotationSpeed = (Math.random() - 0.5) * 0.1; // Random rotation speed
+                this.animationTimer = 0; // Timer for signature animations
+                this.initialDy = this.dy; // Store initial dy for some animations
+            }
+
+            // Draw the candy on the canvas
+            draw() {
+                ctx.save(); // Save the current canvas state
+                ctx.translate(this.x, this.y); // Move origin to candy's center
+                ctx.rotate(this.rotation); // Rotate the canvas
+                ctx.beginPath();
+                // Draw a rounded rectangle to resemble a Mike and Ike candy
+                const width = this.radius * 2;
+                const height = this.radius * 1.2;
+                const cornerRadius = this.radius * 0.4; // Adjust for rounded corners
+
+                ctx.moveTo(-width / 2 + cornerRadius, -height / 2);
+                ctx.lineTo(width / 2 - cornerRadius, -height / 2);
+                ctx.arcTo(width / 2, -height / 2, width / 2, -height / 2 + cornerRadius, cornerRadius);
+                ctx.lineTo(width / 2, height / 2 - cornerRadius);
+                ctx.arcTo(width / 2, height / 2, width / 2 - cornerRadius, height / 2, cornerRadius);
+                ctx.lineTo(-width / 2 + cornerRadius, height / 2);
+                ctx.arcTo(-width / 2, height / 2, -width / 2, height / 2 - cornerRadius, cornerRadius);
+                ctx.lineTo(-width / 2, -height / 2 + cornerRadius);
+                ctx.arcTo(-width / 2, -height / 2, -width / 2 + cornerRadius, -height / 2, cornerRadius);
+
+                ctx.closePath();
+                ctx.fillStyle = this.color;
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.2)'; // Slight border
+                ctx.lineWidth = 1;
+                ctx.stroke();
+                ctx.restore(); // Restore the canvas state
+            }
+
+            // Apply signature animation based on color
+            performSignatureAnimation() {
+                this.animationTimer += 0.1; // Increment animation timer
+
+                switch (this.color) {
+                    case '#FF6347': // Tomato (Red) - Pulsating
+                        this.radius = this.initialRadius + Math.sin(this.animationTimer * 0.5) * 3;
+                        break;
+                    case '#FFD700': // Gold (Yellow) - Wavy horizontal motion
+                        this.x += Math.sin(this.animationTimer * 0.2) * 0.5;
+                        break;
+                    case '#6A5ACD': // SlateBlue (Purple) - Faster, erratic rotation
+                        this.rotationSpeed = (Math.random() - 0.5) * 0.2; // More random, faster
+                        break;
+                    case '#3CB371': // MediumSeaGreen (Green) - Slower descent (reduced gravity effect)
+                        // This candy's gravity is already less due to global gravity,
+                        // but we can make it even floatier if desired.
+                        // For now, it will simply benefit from the global gravity reduction.
+                        break;
+                    case '#FF69B4': // HotPink (Pink) - Floaty, less affected by gravity
+                        // This candy's gravity is already less due to global gravity,
+                        // but we can make it even floatier if desired.
+                        // For now, it will simply benefit from the global gravity reduction.
+                        break;
+                    case '#1E90FF': // DodgerBlue (Blue) - Vertical bobbing
+                        this.y += Math.sin(this.animationTimer * 0.3) * 0.5;
+                        break;
+                    case '#BA55D3': // MediumOrchid (Light Purple) - Horizontal drift
+                        this.dx += Math.sin(this.animationTimer * 0.1) * 0.05;
+                        break;
+                    case '#FF4500': // OrangeRed (Orange) - Higher bounce
+                        if (Math.random() < 0.01) { // Small chance to jump
+                            this.dy -= 2;
+                        }
+                        break;
+                    case '#ADFF2F': // GreenYellow (Lime Green) - Standard, but with a slight "wiggle"
+                        this.dx += Math.sin(this.animationTimer * 0.5) * 0.1;
+                        this.dy += Math.cos(this.animationTimer * 0.5) * 0.1;
+                        break;
+                    case '#DC143C': // Crimson (Dark Red) - Faster overall movement
+                        this.dx *= 1.001; // Tiny acceleration
+                        this.dy *= 1.001; // Tiny acceleration
+                        break;
+                    default:
+                        // No specific animation for other colors (shouldn't happen with current setup)
+                        break;
+                }
+            }
+
+            // Update candy's position and handle collisions
+            update() {
+                // Apply signature animation first
+                this.performSignatureAnimation();
+
+                // Apply gravity to vertical velocity
+                this.dy += gravity;
+
+
+                // Update position
+                this.x += this.dx;
+                this.y += this.dy;
+
+                // Update rotation
+                this.rotation += this.rotationSpeed;
+
+                // Collision with canvas edges
+                // Right wall
+                if (this.x + this.radius > canvas.width) {
+                    this.x = canvas.width - this.radius;
+                    this.dx *= -bounceFactor; // Reverse horizontal direction and reduce speed
+                    this.rotationSpeed *= -1; // Reverse rotation on collision
+                }
+                // Left wall
+                if (this.x - this.radius < 0) {
+                    this.x = this.radius;
+                    this.dx *= -bounceFactor;
+                    this.rotationSpeed *= -1;
+                }
+                // Bottom wall
+                if (this.y + this.radius > canvas.height) {
+                    this.y = canvas.height - this.radius;
+                    this.dy *= -bounceFactor; // Reverse vertical direction and reduce speed
+                    // If candy is barely moving, give it a small upward kick to prevent it from sticking
+                    if (Math.abs(this.dy) < 2) { // Increased threshold for "barely moving"
+                        this.dy = -Math.random() * 5; // Give a small random upward bounce
+                    }
+                    this.rotationSpeed *= -1;
+                }
+                // Top wall
+                if (this.y - this.radius < 0) {
+                    this.y = this.radius;
+                    this.dy *= -bounceFactor;
+                    this.rotationSpeed *= -1;
+                }
+            }
+        }
+
+        // Function to resize the canvas
+        function resizeCanvas() {
+            canvas.width = window.innerWidth * 0.95; // 95% of window width
+            canvas.height = window.innerHeight * 0.75; // Adjust height to make space for buttons
+        }
+
+        // Animation loop
+        function animate() {
+            // Clear the entire canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Update and draw each candy
+            candies.forEach(candy => {
+                candy.update();
+                candy.draw();
+            });
+
+            // Request the next animation frame
+            requestAnimationFrame(animate);
+        }
+
+        // Event listener for clicks on the canvas
+        canvas.addEventListener('click', (event) => {
+            // Get click coordinates relative to the canvas
+            const rect = canvas.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const y = event.clientY - rect.top;
+
+            // Create a new candy at the click position and add it to the array
+            candies.push(new Candy(x, y));
+        });
+
+        // Event listener for window resize
+        window.addEventListener('resize', resizeCanvas);
+
+        // Get modal elements
+        const instructionBox = document.getElementById('instruction-box');
+        const closeInstructionsButton = document.getElementById('close-instructions');
+
+        // Show instructions on load
+        window.onload = function() {
+            resizeCanvas(); // Initial canvas resize
+            animate(); // Start the animation loop
+            instructionBox.style.display = 'block'; // Show the instruction box
+        };
+
+        // Close instruction box when button is clicked
+        closeInstructionsButton.addEventListener('click', () => {
+            instructionBox.style.display = 'none';
+        });
+
+        // Clear Candies Button
+        const clearCandiesButton = document.getElementById('clearCandiesButton');
+        clearCandiesButton.addEventListener('click', () => {
+            candies.length = 0; // Clear the array
+        });
+
+        // Shake Screen Button
+        const shakeScreenButton = document.getElementById('shakeScreenButton');
+        shakeScreenButton.addEventListener('click', () => {
+            candies.forEach(candy => {
+                // Give each candy a new random velocity
+                candy.dx = (Math.random() - 0.5) * 20; // Increased velocity for a stronger shake
+                candy.dy = (Math.random() - 0.5) * 20; // Increased velocity for a stronger shake
+                candy.rotationSpeed = (Math.random() - 0.2) * 0.4; // Also give a new rotation speed
+            });
+        });
+
+        // Launch Upwards Button
+        const launchUpwardsButton = document.getElementById('launchUpwardsButton');
+        launchUpwardsButton.addEventListener('click', () => {
+            candies.forEach(candy => {
+                // Set candy's Y position to the bottom of the canvas
+                candy.y = canvas.height - candy.radius;
+                // Give it a strong upward velocity
+                candy.dy = -30 - (Math.random() * 10); // Negative dy means upward movement, increased launch power
+                // Give it a slight random horizontal velocity too
+                candy.dx = (Math.random() - 0.5) * 10; // Increased horizontal spread
+                // Give it a new rotation speed
+                candy.rotationSpeed = (Math.random() - 0.2) * 0.4;
+            });
+        });
+    </script>
+</body>
+</html>

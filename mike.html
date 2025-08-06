@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mike & Ike World</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(45deg, #FF6B6B, #4ECDC4, #45B7D1, #96CEB4, #FFEAA7);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #world-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Mike & Ike candy character */
+        .mike-ike {
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            border-radius: 10px;
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Different colors for Mike & Ikes */
+        .mike-ike.red { background: linear-gradient(to bottom, #FF6B6B, #FF5252); }
+        .mike-ike.blue { background: linear-gradient(to bottom, #4ECDC4, #26A69A); }
+        .mike-ike.green { background: linear-gradient(to bottom, #96CEB4, #66BB6A); }
+        .mike-ike.yellow { background: linear-gradient(to bottom, #FFEAA7, #FFD54F); }
+        .mike-ike.purple { background: linear-gradient(to bottom, #AB47BC, #8E24AA); }
+        .mike-ike.orange { background: linear-gradient(to bottom, #FF9800, #F57C00); }
+        .mike-ike.pink { background: linear-gradient(to bottom, #EC407A, #C2185B); }
+        .mike-ike.cyan { background: linear-gradient(to bottom, #00BCD4, #0097A7); }
+
+        /* Eyes */
+        .mike-ike::before {
+            content: '';
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #333;
+            border-radius: 50%;
+            top: 8px;
+            left: 4px;
+            box-shadow: 8px 0 0 #333;
+        }
+
+        /* Mouth */
+        .mike-ike::after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 3px;
+            background: #333;
+            border-radius: 0 0 4px 4px;
+            bottom: 8px;
+            left: 6px;
+        }
+
+        /* Bouncing animation */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(5deg); }
+            50% { transform: translateY(-5px) rotate(0deg); }
+            75% { transform: translateY(-15px) rotate(-5deg); }
+        }
+
+        .mike-ike {
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        /* Different animation delays for variety */
+        .mike-ike:nth-child(2n) { animation-delay: -0.5s; }
+        .mike-ike:nth-child(3n) { animation-delay: -1s; }
+        .mike-ike:nth-child(4n) { animation-delay: -1.5s; }
+        .mike-ike:nth-child(5n) { animation-delay: -0.25s; }
+        .mike-ike:nth-child(6n) { animation-delay: -0.75s; }
+
+        /* Floating animation */
+        @keyframes float {
+            0%, 100% { transform: translateX(0px) translateY(0px); }
+            25% { transform: translateX(20px) translateY(-10px); }
+            50% { transform: translateX(-15px) translateY(5px); }
+            75% { transform: translateX(10px) translateY(-5px); }
+        }
+
+        .mike-ike {
+            animation: bounce 2s infinite ease-in-out, float 8s infinite ease-in-out;
+        }
+
+        /* Title */
+        #title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 2px solid #FF6B6B;
+        }
+
+        /* Instructions */
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 14px;
+            z-index: 20;
+            text-align: center;
+        }
+
+        /* Sparkle effect */
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            z-index: 5;
+            pointer-events: none;
+            animation: sparkle 3s infinite ease-in-out;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="world-container">
+        <div id="title">🍬 Mike & Ike World 🍬</div>
+        <div id="instructions">Watch the colorful Mike & Ikes bounce and float around!</div>
+    </div>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin();
+
+        // World state
+        const worldContainer = document.getElementById('world-container');
+        const mikeIkes = [];
+        const sparkles = [];
+        const colors = ['red', 'blue', 'green', 'yellow', 'purple', 'orange', 'pink', 'cyan'];
+
+        // Create Mike & Ike characters
+        function createMikeIke() {
+            const mikeIke = document.createElement('div');
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            mikeIke.className = `mike-ike ${color}`;
+            
+            // Random position
+            mikeIke.style.left = Math.random() * (window.innerWidth - 40) + 'px';
+            mikeIke.style.top = Math.random() * (window.innerHeight - 80) + 'px';
+            
+            worldContainer.appendChild(mikeIke);
+            mikeIkes.push(mikeIke);
+
+            // Add floating movement
+            gsap.to(mikeIke, {
+                x: Math.random() * 200 - 100,
+                y: Math.random() * 200 - 100,
+                duration: Math.random() * 10 + 5,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+
+            // Add rotation
+            gsap.to(mikeIke, {
+                rotation: Math.random() * 360,
+                duration: Math.random() * 8 + 4,
+                repeat: -1,
+                ease: "none"
+            });
+        }
+
+        // Create sparkles
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * window.innerWidth + 'px';
+            sparkle.style.top = Math.random() * window.innerHeight + 'px';
+            
+            worldContainer.appendChild(sparkle);
+            sparkles.push(sparkle);
+
+            // Remove sparkle after animation
+            setTimeout(() => {
+                if (worldContainer.contains(sparkle)) {
+                    worldContainer.removeChild(sparkle);
+                    sparkles.splice(sparkles.indexOf(sparkle), 1);
+                }
+            }, 3000);
+        }
+
+        // Initialize the world
+        function initializeWorld() {
+            // Create initial Mike & Ikes
+            for (let i = 0; i < 25; i++) {
+                setTimeout(() => createMikeIke(), i * 200);
+            }
+
+            // Create sparkles periodically
+            setInterval(createSparkle, 500);
+
+            // Add new Mike & Ikes occasionally
+            setInterval(() => {
+                if (mikeIkes.length < 40) {
+                    createMikeIke();
+                }
+            }, 3000);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            // Update positions for existing Mike & Ikes
+            mikeIkes.forEach(mikeIke => {
+                const currentLeft = parseFloat(mikeIke.style.left);
+                const currentTop = parseFloat(mikeIke.style.top);
+                
+                if (currentLeft > window.innerWidth - 40) {
+                    mikeIke.style.left = (window.innerWidth - 40) + 'px';
+                }
+                if (currentTop > window.innerHeight - 80) {
+                    mikeIke.style.top = (window.innerHeight - 80) + 'px';
+                }
+            });
+        });
+
+        // Click to add more Mike & Ikes
+        worldContainer.addEventListener('click', (e) => {
+            if (e.target === worldContainer) {
+                const mikeIke = document.createElement('div');
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                mikeIke.className = `mike-ike ${color}`;
+                
+                mikeIke.style.left = (e.clientX - 10) + 'px';
+                mikeIke.style.top = (e.clientY - 20) + 'px';
+                
+                worldContainer.appendChild(mikeIke);
+                mikeIkes.push(mikeIke);
+
+                // Add floating movement for clicked Mike & Ike
+                gsap.to(mikeIke, {
+                    x: Math.random() * 200 - 100,
+                    y: Math.random() * 200 - 100,
+                    duration: Math.random() * 10 + 5,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+
+                gsap.to(mikeIke, {
+                    rotation: Math.random() * 360,
+                    duration: Math.random() * 8 + 4,
+                    repeat: -1,
+                    ease: "none"
+                });
+            }
+        });
+
+        // Start the world
+        initializeWorld();
+    </script>
+</body>
+</html>

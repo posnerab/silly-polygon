@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Sidewalk</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #87CEEB 0%, #B0C4DE 50%, #778899 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #game-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Player person */
+        #player {
+            position: absolute;
+            width: 20px;
+            height: 40px;
+            background: linear-gradient(45deg, #4169E1, #1E90FF);
+            border-radius: 10px;
+            z-index: 15;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .player-head {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #FFE4B5;
+            border-radius: 50%;
+            top: -6px;
+            left: 4px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .player-arms {
+            position: absolute;
+            width: 6px;
+            height: 20px;
+            background: #4169E1;
+            border-radius: 3px;
+            top: 8px;
+        }
+
+        .player-arms.left {
+            left: -3px;
+        }
+
+        .player-arms.right {
+            right: -3px;
+        }
+
+        .player-legs {
+            position: absolute;
+            width: 6px;
+            height: 15px;
+            background: #000080;
+            border-radius: 3px;
+            bottom: -10px;
+        }
+
+        .player-legs.left {
+            left: 2px;
+        }
+
+        .player-legs.right {
+            right: 2px;
+        }
+
+        /* Sidewalk */
+        .sidewalk {
+            position: absolute;
+            width: 200px;
+            height: 40px;
+            background: linear-gradient(45deg, #F5F5DC, #DEB887);
+            border-radius: 5px;
+            z-index: 5;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Buildings */
+        .building {
+            position: absolute;
+            background: linear-gradient(45deg, #696969, #808080);
+            border-radius: 8px;
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .building-window {
+            position: absolute;
+            background: #FFD700;
+            border-radius: 2px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Street */
+        .street {
+            position: absolute;
+            width: 300px;
+            height: 60px;
+            background: linear-gradient(45deg, #2F4F4F, #696969);
+            border-radius: 5px;
+            z-index: 3;
+        }
+
+        .street-line {
+            position: absolute;
+            width: 100%;
+            height: 4px;
+            background: #FFFFFF;
+            border-radius: 2px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* People */
+        .person {
+            position: absolute;
+            width: 16px;
+            height: 32px;
+            border-radius: 8px;
+            z-index: 12;
+        }
+
+        .person-head {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            top: -5px;
+            left: 3px;
+        }
+
+        .person-body {
+            position: absolute;
+            width: 12px;
+            height: 20px;
+            border-radius: 6px;
+            top: 5px;
+            left: 2px;
+        }
+
+        .person-legs {
+            position: absolute;
+            width: 4px;
+            height: 12px;
+            border-radius: 2px;
+            bottom: -8px;
+        }
+
+        .person-legs.left {
+            left: 3px;
+        }
+
+        .person-legs.right {
+            right: 3px;
+        }
+
+        /* Different person colors */
+        .person.red .person-head { background: #FFB6C1; }
+        .person.red .person-body { background: #DC143C; }
+        .person.red .person-legs { background: #8B0000; }
+
+        .person.blue .person-head { background: #FFE4B5; }
+        .person.blue .person-body { background: #4169E1; }
+        .person.blue .person-legs { background: #000080; }
+
+        .person.green .person-head { background: #F0E68C; }
+        .person.green .person-body { background: #32CD32; }
+        .person.green .person-legs { background: #228B22; }
+
+        .person.purple .person-head { background: #E6E6FA; }
+        .person.purple .person-body { background: #9370DB; }
+        .person.purple .person-legs { background: #4B0082; }
+
+        .person.orange .person-head { background: #FFE4B5; }
+        .person.orange .person-body { background: #FFA500; }
+        .person.orange .person-legs { background: #FF8C00; }
+
+        /* Traffic lights */
+        .traffic-light {
+            position: absolute;
+            width: 15px;
+            height: 30px;
+            background: #333;
+            border-radius: 3px;
+            z-index: 8;
+        }
+
+        .traffic-light:before {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #FF0000;
+            border-radius: 50%;
+            top: 3px;
+            left: 3.5px;
+        }
+
+        .traffic-light:after {
+            content: '';
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #00FF00;
+            border-radius: 50%;
+            bottom: 3px;
+            left: 3.5px;
+        }
+
+        /* UI */
+        #coordinates {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #87CEEB;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 20;
+            border: 1px solid #87CEEB;
+        }
+
+        #instructions {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #87CEEB;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 14px;
+            z-index: 20;
+            border: 1px solid #87CEEB;
+        }
+
+        /* Footsteps */
+        .footstep {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(139, 69, 19, 0.4);
+            border-radius: 50%;
+            z-index: 14;
+            pointer-events: none;
+        }
+
+        /* Person walking animation */
+        @keyframes personWalk {
+            0% { transform: translateX(0px) translateY(0px); }
+            25% { transform: translateX(15px) translateY(-2px); }
+            50% { transform: translateX(30px) translateY(0px); }
+            75% { transform: translateX(45px) translateY(-2px); }
+            100% { transform: translateX(60px) translateY(0px); }
+        }
+
+        .person {
+            animation: personWalk 6s infinite ease-in-out;
+        }
+
+        .person:nth-child(2n) {
+            animation-delay: -1s;
+        }
+
+        .person:nth-child(3n) {
+            animation-delay: -2s;
+        }
+
+        .person:nth-child(4n) {
+            animation-delay: -3s;
+        }
+
+        .person:nth-child(5n) {
+            animation-delay: -4s;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Player -->
+        <div id="player">
+            <div class="player-head"></div>
+            <div class="player-arms left"></div>
+            <div class="player-arms right"></div>
+            <div class="player-legs left"></div>
+            <div class="player-legs right"></div>
+        </div>
+
+        <!-- UI -->
+        <div id="coordinates">Position: (0, 0)</div>
+        <div id="instructions">Use Arrow Keys to walk around the bustling city!</div>
+    </div>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin();
+
+        // Game state
+        let playerX = 0;
+        let playerY = 0;
+        let playerSpeedX = 0;
+        let playerSpeedY = 0;
+        let keys = {};
+        let worldX = 0;
+        let worldY = 0;
+        let generatedChunks = new Set();
+        let footsteps = [];
+
+        // Elements
+        const player = document.getElementById('player');
+        const coordinates = document.getElementById('coordinates');
+        const gameContainer = document.getElementById('game-container');
+
+        // Chunk size for infinite generation
+        const CHUNK_SIZE = 600;
+        const VIEWPORT_WIDTH = window.innerWidth;
+        const VIEWPORT_HEIGHT = window.innerHeight;
+
+        // Get chunk coordinates from world position
+        function getChunkCoords(x, y) {
+            const chunkX = Math.floor(x / CHUNK_SIZE);
+            const chunkY = Math.floor(y / CHUNK_SIZE);
+            return `${chunkX},${chunkY}`;
+        }
+
+        // Generate city elements for a chunk
+        function generateChunk(chunkX, chunkY) {
+            const chunkKey = `${chunkX},${chunkY}`;
+            if (generatedChunks.has(chunkKey)) return;
+            generatedChunks.add(chunkKey);
+
+            const startX = chunkX * CHUNK_SIZE;
+            const startY = chunkY * CHUNK_SIZE;
+
+            // Use chunk coordinates as seed for consistent generation
+            const seed = chunkX * 73856093 + chunkY * 19349663;
+            const random = (min, max) => {
+                const x = Math.sin(seed + min + max) * 10000;
+                return min + (x - Math.floor(x)) * (max - min);
+            };
+
+            // Generate sidewalks
+            for (let i = 0; i < 6; i++) {
+                const sidewalk = document.createElement('div');
+                sidewalk.className = 'sidewalk';
+                sidewalk.style.left = (startX + random(50, CHUNK_SIZE - 250)) + 'px';
+                sidewalk.style.top = (startY + random(50, CHUNK_SIZE - 90)) + 'px';
+                gameContainer.appendChild(sidewalk);
+            }
+
+            // Generate streets
+            for (let i = 0; i < 4; i++) {
+                const street = document.createElement('div');
+                street.className = 'street';
+                street.style.left = (startX + random(50, CHUNK_SIZE - 350)) + 'px';
+                street.style.top = (startY + random(50, CHUNK_SIZE - 110)) + 'px';
+                
+                const line = document.createElement('div');
+                line.className = 'street-line';
+                street.appendChild(line);
+                gameContainer.appendChild(street);
+            }
+
+            // Generate buildings
+            for (let i = 0; i < 8; i++) {
+                const building = document.createElement('div');
+                building.className = 'building';
+                building.style.left = (startX + random(50, CHUNK_SIZE - 150)) + 'px';
+                building.style.top = (startY + random(50, CHUNK_SIZE - 200)) + 'px';
+                building.style.width = random(60, 120) + 'px';
+                building.style.height = random(80, 180) + 'px';
+                
+                // Add windows
+                const windowCount = Math.floor(random(3, 8));
+                for (let j = 0; j < windowCount; j++) {
+                    const window = document.createElement('div');
+                    window.className = 'building-window';
+                    window.style.left = (random(5, 80)) + 'px';
+                    window.style.top = (random(10, 150)) + 'px';
+                    window.style.width = random(8, 15) + 'px';
+                    window.style.height = random(8, 15) + 'px';
+                    building.appendChild(window);
+                }
+                
+                gameContainer.appendChild(building);
+            }
+
+            // Generate people
+            for (let i = 0; i < 12; i++) {
+                const person = document.createElement('div');
+                const personColors = ['red', 'blue', 'green', 'purple', 'orange'];
+                const color = personColors[Math.floor(random(0, 5))];
+                person.className = `person ${color}`;
+                person.style.left = (startX + random(50, CHUNK_SIZE - 100)) + 'px';
+                person.style.top = (startY + random(50, CHUNK_SIZE - 100)) + 'px';
+                
+                const head = document.createElement('div');
+                head.className = 'person-head';
+                const body = document.createElement('div');
+                body.className = 'person-body';
+                const legsLeft = document.createElement('div');
+                legsLeft.className = 'person-legs left';
+                const legsRight = document.createElement('div');
+                legsRight.className = 'person-legs right';
+                
+                person.appendChild(head);
+                person.appendChild(body);
+                person.appendChild(legsLeft);
+                person.appendChild(legsRight);
+                gameContainer.appendChild(person);
+            }
+
+            // Generate traffic lights
+            for (let i = 0; i < 3; i++) {
+                const trafficLight = document.createElement('div');
+                trafficLight.className = 'traffic-light';
+                trafficLight.style.left = (startX + random(100, CHUNK_SIZE - 115)) + 'px';
+                trafficLight.style.top = (startY + random(100, CHUNK_SIZE - 130)) + 'px';
+                gameContainer.appendChild(trafficLight);
+            }
+        }
+
+        // Create footstep effect
+        function createFootstep() {
+            const footstep = document.createElement('div');
+            footstep.className = 'footstep';
+            footstep.style.left = (VIEWPORT_WIDTH / 2 + 10) + 'px';
+            footstep.style.top = (VIEWPORT_HEIGHT / 2 + 20) + 'px';
+            gameContainer.appendChild(footstep);
+            footsteps.push(footstep);
+
+            // Fade out and remove footstep
+            gsap.to(footstep, {
+                opacity: 0,
+                scale: 0.5,
+                duration: 3,
+                onComplete: () => {
+                    if (gameContainer.contains(footstep)) {
+                        gameContainer.removeChild(footstep);
+                        footsteps.splice(footsteps.indexOf(footstep), 1);
+                    }
+                }
+            });
+        }
+
+        // Update player position and generate world
+        function updatePlayer() {
+            // Handle player movement
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                playerSpeedY = Math.max(playerSpeedY - 0.8, -4);
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                playerSpeedY = Math.min(playerSpeedY + 0.8, 4);
+            } else {
+                playerSpeedY *= 0.85; // Sidewalk friction
+            }
+
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                playerSpeedX = Math.max(playerSpeedX - 0.8, -4);
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                playerSpeedX = Math.min(playerSpeedX + 0.8, 4);
+            } else {
+                playerSpeedX *= 0.85; // Sidewalk friction
+            }
+
+            // Update world position (infinite boundaries)
+            worldX += playerSpeedX;
+            worldY += playerSpeedY;
+
+            // Update player visual position (centered on screen)
+            player.style.left = (VIEWPORT_WIDTH / 2 - 10) + 'px';
+            player.style.top = (VIEWPORT_HEIGHT / 2 - 20) + 'px';
+
+            // Move all world elements to create camera effect
+            const worldElements = document.querySelectorAll('.sidewalk, .building, .street, .person, .traffic-light');
+            worldElements.forEach(element => {
+                const currentLeft = parseFloat(element.style.left) || 0;
+                const currentTop = parseFloat(element.style.top) || 0;
+                element.style.left = (currentLeft - playerSpeedX) + 'px';
+                element.style.top = (currentTop - playerSpeedY) + 'px';
+            });
+
+            // Generate chunks around current position
+            const currentChunk = getChunkCoords(worldX, worldY);
+            const [currentChunkX, currentChunkY] = currentChunk.split(',').map(Number);
+
+            // Generate chunks in a 3x3 area around current position
+            for (let x = currentChunkX - 1; x <= currentChunkX + 1; x++) {
+                for (let y = currentChunkY - 1; y <= currentChunkY + 1; y++) {
+                    generateChunk(x, y);
+                }
+            }
+
+            // Create footstep effect when moving
+            const totalSpeed = Math.sqrt(playerSpeedX * playerSpeedX + playerSpeedY * playerSpeedY);
+            if (totalSpeed > 0.5) {
+                createFootstep();
+            }
+
+            // Update coordinates display
+            coordinates.textContent = `Position: (${Math.round(worldX)}, ${Math.round(worldY)})`;
+
+            // Add visual feedback when moving
+            if (totalSpeed > 0.8) {
+                gsap.to(player, {
+                    scale: 1.05,
+                    duration: 0.1,
+                    yoyo: true,
+                    repeat: 1
+                });
+            }
+        }
+
+        // Event listeners for keyboard input
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Game loop
+        function gameLoop() {
+            updatePlayer();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Start the game
+        gameLoop();
+    </script>
+</body>
+</html>

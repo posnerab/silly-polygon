@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Puppy Jobs World</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+        }
+
+        #world-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Base puppy */
+        .puppy {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+            z-index: 10;
+        }
+
+        /* Puppy body */
+        .puppy-body {
+            position: absolute;
+            width: 30px;
+            height: 35px;
+            background: #8B4513;
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            bottom: 0;
+            left: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Puppy head */
+        .puppy-head {
+            position: absolute;
+            width: 25px;
+            height: 25px;
+            background: #A0522D;
+            border-radius: 50%;
+            top: 0;
+            left: 7.5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Ears */
+        .puppy-ear {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background: #8B4513;
+            border-radius: 50% 50% 0 0;
+        }
+
+        .puppy-ear.left {
+            top: -5px;
+            left: 2px;
+            transform: rotate(-30deg);
+        }
+
+        .puppy-ear.right {
+            top: -5px;
+            right: 2px;
+            transform: rotate(30deg);
+        }
+
+        /* Eyes */
+        .puppy-eye {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: #333;
+            border-radius: 50%;
+            top: 8px;
+        }
+
+        .puppy-eye.left {
+            left: 6px;
+        }
+
+        .puppy-eye.right {
+            right: 6px;
+        }
+
+        /* Nose */
+        .puppy-nose {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #000;
+            border-radius: 50%;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Tail */
+        .puppy-tail {
+            position: absolute;
+            width: 15px;
+            height: 8px;
+            background: #8B4513;
+            border-radius: 50%;
+            bottom: 5px;
+            right: -5px;
+            transform: rotate(-20deg);
+        }
+
+        /* Job-specific accessories */
+
+        /* Firefighter */
+        .puppy.firefighter .puppy-body::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #FF4444;
+            border-radius: 5px;
+            top: 5px;
+            left: 5px;
+            z-index: 1;
+        }
+
+        .puppy.firefighter .puppy-head::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 12px;
+            background: #FFD700;
+            border-radius: 50% 50% 0 0;
+            top: -8px;
+            left: 2.5px;
+            z-index: 1;
+        }
+
+        /* Police */
+        .puppy.police .puppy-body::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #2196F3;
+            border-radius: 5px;
+            top: 5px;
+            left: 5px;
+            z-index: 1;
+        }
+
+        .puppy.police .puppy-head::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 8px;
+            background: #FFD700;
+            border-radius: 3px;
+            top: -4px;
+            left: 3.5px;
+            z-index: 1;
+        }
+
+        /* Construction */
+        .puppy.construction .puppy-body::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #FF9800;
+            border-radius: 5px;
+            top: 5px;
+            left: 5px;
+            z-index: 1;
+        }
+
+        .puppy.construction .puppy-head::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 10px;
+            background: #FFD700;
+            border-radius: 50% 50% 0 0;
+            top: -6px;
+            left: 4.5px;
+            z-index: 1;
+        }
+
+        /* Hover */
+        .puppy.hover {
+            filter: drop-shadow(0 0 10px #00BCD4);
+        }
+
+        .puppy.hover .puppy-body::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #00BCD4;
+            border-radius: 5px;
+            top: 5px;
+            left: 5px;
+            z-index: 1;
+        }
+
+        .puppy.hover .puppy-head::before {
+            content: '';
+            position: absolute;
+            width: 18px;
+            height: 6px;
+            background: #E0F7FA;
+            border-radius: 3px;
+            top: -2px;
+            left: 3.5px;
+            z-index: 1;
+        }
+
+        /* Water */
+        .puppy.water .puppy-body::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #03A9F4;
+            border-radius: 5px;
+            top: 5px;
+            left: 5px;
+            z-index: 1;
+        }
+
+        .puppy.water .puppy-head::before {
+            content: '';
+            position: absolute;
+            width: 16px;
+            height: 8px;
+            background: #81D4FA;
+            border-radius: 50% 50% 0 0;
+            top: -4px;
+            left: 4.5px;
+            z-index: 1;
+        }
+
+        /* Animations */
+        @keyframes walk {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(2deg); }
+            50% { transform: translateY(-2px) rotate(0deg); }
+            75% { transform: translateY(-8px) rotate(-2deg); }
+        }
+
+        @keyframes hover {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+        }
+
+        @keyframes swim {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-3px) rotate(3deg); }
+            50% { transform: translateY(-1px) rotate(0deg); }
+            75% { transform: translateY(-5px) rotate(-3deg); }
+        }
+
+        .puppy {
+            animation: walk 2s infinite ease-in-out;
+        }
+
+        .puppy.hover {
+            animation: hover 3s infinite ease-in-out;
+        }
+
+        .puppy.water {
+            animation: swim 2.5s infinite ease-in-out;
+        }
+
+        /* Different animation delays */
+        .puppy:nth-child(2n) { animation-delay: -0.5s; }
+        .puppy:nth-child(3n) { animation-delay: -1s; }
+        .puppy:nth-child(4n) { animation-delay: -1.5s; }
+        .puppy:nth-child(5n) { animation-delay: -0.25s; }
+
+        /* Title */
+        #title {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 15px 30px;
+            border-radius: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            z-index: 20;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            border: 2px solid #667eea;
+        }
+
+        /* Instructions */
+        #instructions {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 15px;
+            font-size: 14px;
+            z-index: 20;
+            text-align: center;
+        }
+
+        /* Job labels */
+        .job-label {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            padding: 2px 6px;
+            border-radius: 8px;
+            font-size: 10px;
+            font-weight: bold;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap;
+            z-index: 15;
+        }
+
+        /* Sparkle effects */
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            z-index: 5;
+            pointer-events: none;
+            animation: sparkle 3s infinite ease-in-out;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { opacity: 0; transform: scale(0) rotate(0deg); }
+            50% { opacity: 1; transform: scale(1) rotate(180deg); }
+        }
+    </style>
+</head>
+<body>
+    <div id="world-container">
+        <div id="title">🐕 Puppy Jobs World 🐕</div>
+        <div id="instructions">Watch the working puppies do their jobs! Click to add more!</div>
+    </div>
+
+    <script>
+        // Initialize GSAP
+        gsap.registerPlugin();
+
+        // World state
+        const worldContainer = document.getElementById('world-container');
+        const puppies = [];
+        const sparkles = [];
+        const jobs = ['firefighter', 'police', 'construction', 'hover', 'water'];
+
+        // Create puppy with job
+        function createPuppy() {
+            const puppy = document.createElement('div');
+            const job = jobs[Math.floor(Math.random() * jobs.length)];
+            puppy.className = `puppy ${job}`;
+            
+            // Random position
+            puppy.style.left = Math.random() * (window.innerWidth - 60) + 'px';
+            puppy.style.top = Math.random() * (window.innerHeight - 80) + 'px';
+            
+            // Create puppy parts
+            const body = document.createElement('div');
+            body.className = 'puppy-body';
+            
+            const head = document.createElement('div');
+            head.className = 'puppy-head';
+            
+            const earLeft = document.createElement('div');
+            earLeft.className = 'puppy-ear left';
+            
+            const earRight = document.createElement('div');
+            earRight.className = 'puppy-ear right';
+            
+            const eyeLeft = document.createElement('div');
+            eyeLeft.className = 'puppy-eye left';
+            
+            const eyeRight = document.createElement('div');
+            eyeRight.className = 'puppy-eye right';
+            
+            const nose = document.createElement('div');
+            nose.className = 'puppy-nose';
+            
+            const tail = document.createElement('div');
+            tail.className = 'puppy-tail';
+            
+            // Job label
+            const jobLabel = document.createElement('div');
+            jobLabel.className = 'job-label';
+            jobLabel.textContent = job.charAt(0).toUpperCase() + job.slice(1);
+            
+            // Assemble puppy
+            head.appendChild(earLeft);
+            head.appendChild(earRight);
+            head.appendChild(eyeLeft);
+            head.appendChild(eyeRight);
+            head.appendChild(nose);
+            
+            puppy.appendChild(body);
+            puppy.appendChild(head);
+            puppy.appendChild(tail);
+            puppy.appendChild(jobLabel);
+            
+            worldContainer.appendChild(puppy);
+            puppies.push(puppy);
+
+            // Add movement based on job
+            let movementConfig;
+            switch(job) {
+                case 'firefighter':
+                    movementConfig = { x: Math.random() * 300 - 150, y: Math.random() * 200 - 100, duration: 8 };
+                    break;
+                case 'police':
+                    movementConfig = { x: Math.random() * 400 - 200, y: Math.random() * 150 - 75, duration: 6 };
+                    break;
+                case 'construction':
+                    movementConfig = { x: Math.random() * 250 - 125, y: Math.random() * 100 - 50, duration: 10 };
+                    break;
+                case 'hover':
+                    movementConfig = { x: Math.random() * 200 - 100, y: Math.random() * 300 - 150, duration: 12 };
+                    break;
+                case 'water':
+                    movementConfig = { x: Math.random() * 350 - 175, y: Math.random() * 120 - 60, duration: 7 };
+                    break;
+            }
+
+            gsap.to(puppy, {
+                x: movementConfig.x,
+                y: movementConfig.y,
+                duration: movementConfig.duration,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+
+            // Add rotation
+            gsap.to(puppy, {
+                rotation: Math.random() * 360,
+                duration: Math.random() * 8 + 4,
+                repeat: -1,
+                ease: "none"
+            });
+        }
+
+        // Create sparkles
+        function createSparkle() {
+            const sparkle = document.createElement('div');
+            sparkle.className = 'sparkle';
+            sparkle.style.left = Math.random() * window.innerWidth + 'px';
+            sparkle.style.top = Math.random() * window.innerHeight + 'px';
+            
+            worldContainer.appendChild(sparkle);
+            sparkles.push(sparkle);
+
+            setTimeout(() => {
+                if (worldContainer.contains(sparkle)) {
+                    worldContainer.removeChild(sparkle);
+                    sparkles.splice(sparkles.indexOf(sparkle), 1);
+                }
+            }, 3000);
+        }
+
+        // Initialize the world
+        function initializeWorld() {
+            // Create initial puppies
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => createPuppy(), i * 300);
+            }
+
+            // Create sparkles periodically
+            setInterval(createSparkle, 800);
+
+            // Add new puppies occasionally
+            setInterval(() => {
+                if (puppies.length < 25) {
+                    createPuppy();
+                }
+            }, 4000);
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            puppies.forEach(puppy => {
+                const currentLeft = parseFloat(puppy.style.left);
+                const currentTop = parseFloat(puppy.style.top);
+                
+                if (currentLeft > window.innerWidth - 60) {
+                    puppy.style.left = (window.innerWidth - 60) + 'px';
+                }
+                if (currentTop > window.innerHeight - 80) {
+                    puppy.style.top = (window.innerHeight - 80) + 'px';
+                }
+            });
+        });
+
+        // Click to add more puppies
+        worldContainer.addEventListener('click', (e) => {
+            if (e.target === worldContainer) {
+                const puppy = document.createElement('div');
+                const job = jobs[Math.floor(Math.random() * jobs.length)];
+                puppy.className = `puppy ${job}`;
+                
+                puppy.style.left = (e.clientX - 20) + 'px';
+                puppy.style.top = (e.clientY - 25) + 'px';
+                
+                // Create puppy parts for clicked puppy
+                const body = document.createElement('div');
+                body.className = 'puppy-body';
+                
+                const head = document.createElement('div');
+                head.className = 'puppy-head';
+                
+                const earLeft = document.createElement('div');
+                earLeft.className = 'puppy-ear left';
+                
+                const earRight = document.createElement('div');
+                earRight.className = 'puppy-ear right';
+                
+                const eyeLeft = document.createElement('div');
+                eyeLeft.className = 'puppy-eye left';
+                
+                const eyeRight = document.createElement('div');
+                eyeRight.className = 'puppy-eye right';
+                
+                const nose = document.createElement('div');
+                nose.className = 'puppy-nose';
+                
+                const tail = document.createElement('div');
+                tail.className = 'puppy-tail';
+                
+                const jobLabel = document.createElement('div');
+                jobLabel.className = 'job-label';
+                jobLabel.textContent = job.charAt(0).toUpperCase() + job.slice(1);
+                
+                head.appendChild(earLeft);
+                head.appendChild(earRight);
+                head.appendChild(eyeLeft);
+                head.appendChild(eyeRight);
+                head.appendChild(nose);
+                
+                puppy.appendChild(body);
+                puppy.appendChild(head);
+                puppy.appendChild(tail);
+                puppy.appendChild(jobLabel);
+                
+                worldContainer.appendChild(puppy);
+                puppies.push(puppy);
+
+                // Add movement for clicked puppy
+                gsap.to(puppy, {
+                    x: Math.random() * 200 - 100,
+                    y: Math.random() * 200 - 100,
+                    duration: Math.random() * 10 + 5,
+                    repeat: -1,
+                    yoyo: true,
+                    ease: "sine.inOut"
+                });
+
+                gsap.to(puppy, {
+                    rotation: Math.random() * 360,
+                    duration: Math.random() * 8 + 4,
+                    repeat: -1,
+                    ease: "none"
+                });
+            }
+        });
+
+        // Start the world
+        initializeWorld();
+    </script>
+</body>
+</html>
