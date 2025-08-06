@@ -104,6 +104,8 @@
             background: #8B4513;
             margin: 0 auto;
             border-radius: 2px;
+            position: relative;
+            z-index: 1;
         }
 
         .tree-leaves {
@@ -111,8 +113,9 @@
             height: 50px;
             background: #228B22;
             border-radius: 50%;
-            margin: -25px auto 0;
+            margin: 0 auto;
             position: relative;
+            z-index: 2;
         }
 
         /* Cityscape */
@@ -178,12 +181,17 @@
         <!-- Road -->
         <div id="road"></div>
         
-        <!-- Road lines -->
-        <div class="road-line" style="left: 0%;"></div>
-        <div class="road-line" style="left: 20%;"></div>
-        <div class="road-line" style="left: 40%;"></div>
-        <div class="road-line" style="left: 60%;"></div>
-        <div class="road-line" style="left: 80%;"></div>
+                 <!-- Road lines -->
+         <div class="road-line" style="left: 0px;"></div>
+         <div class="road-line" style="left: 200px;"></div>
+         <div class="road-line" style="left: 400px;"></div>
+         <div class="road-line" style="left: 600px;"></div>
+         <div class="road-line" style="left: 800px;"></div>
+         <div class="road-line" style="left: 1000px;"></div>
+         <div class="road-line" style="left: 1200px;"></div>
+         <div class="road-line" style="left: 1400px;"></div>
+         <div class="road-line" style="left: 1600px;"></div>
+         <div class="road-line" style="left: 1800px;"></div>
         
         <!-- Player car -->
         <div id="player-car" class="car">
@@ -195,41 +203,41 @@
         
 
         
-        <!-- Trees -->
-        <div class="tree" style="left: 50px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
-        
-        <div class="tree" style="left: 150px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
-        
-        <div class="tree" style="left: 250px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
-        
-        <div class="tree" style="left: 400px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
-        
-        <div class="tree" style="left: 500px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
-        
-        <div class="tree" style="left: 650px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
-        
-        <div class="tree" style="left: 750px; bottom: 200px;">
-            <div class="tree-trunk"></div>
-            <div class="tree-leaves"></div>
-        </div>
+                 <!-- Trees -->
+         <div class="tree" style="left: 50px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
+         
+         <div class="tree" style="left: 150px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
+         
+         <div class="tree" style="left: 250px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
+         
+         <div class="tree" style="left: 400px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
+         
+         <div class="tree" style="left: 500px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
+         
+         <div class="tree" style="left: 650px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
+         
+         <div class="tree" style="left: 750px; bottom: 200px;">
+             <div class="tree-leaves"></div>
+             <div class="tree-trunk"></div>
+         </div>
         
         <!-- Cityscape -->
         <div class="building" style="left: 100px; bottom: 200px; width: 40px; height: 120px;">
@@ -319,11 +327,11 @@
             // Road lines animation (paused)
             roadLines.forEach((line, index) => {
                 const anim = gsap.to(line, {
-                    x: -100,
-                    duration: 2,
+                    x: -200,
+                    duration: 3,
                     repeat: -1,
                     ease: "none",
-                    delay: index * 0.4,
+                    delay: index * 0.2,
                     paused: true
                 });
                 animations.push(anim);
@@ -373,9 +381,9 @@
         function updateCar() {
             // Handle car movement
             if (keys['ArrowUp'] || keys['w'] || keys['W']) {
-                carSpeedY = Math.max(carSpeedY - 0.5, -3);
-            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
                 carSpeedY = Math.min(carSpeedY + 0.5, 3);
+            } else if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                carSpeedY = Math.max(carSpeedY - 0.5, -3);
             } else {
                 carSpeedY *= 0.9; // Friction
             }

@@ -95,6 +95,41 @@
             background-color: #45a049;
             transform: translateY(-2px);
         }
+
+        /* Screen rumbling animations */
+        @keyframes horizontalRumble {
+            0%, 100% { transform: translateX(0); }
+            10% { transform: translateX(-5px); }
+            20% { transform: translateX(5px); }
+            30% { transform: translateX(-3px); }
+            40% { transform: translateX(3px); }
+            50% { transform: translateX(-2px); }
+            60% { transform: translateX(2px); }
+            70% { transform: translateX(-1px); }
+            80% { transform: translateX(1px); }
+            90% { transform: translateX(-0.5px); }
+        }
+
+        @keyframes verticalRumble {
+            0%, 100% { transform: translateY(0); }
+            10% { transform: translateY(-5px); }
+            20% { transform: translateY(5px); }
+            30% { transform: translateY(-3px); }
+            40% { transform: translateY(3px); }
+            50% { transform: translateY(-2px); }
+            60% { transform: translateY(2px); }
+            70% { transform: translateY(-1px); }
+            80% { transform: translateY(1px); }
+            90% { transform: translateY(-0.5px); }
+        }
+
+        .rumble-horizontal {
+            animation: horizontalRumble 0.5s ease-in-out;
+        }
+
+        .rumble-vertical {
+            animation: verticalRumble 0.5s ease-in-out;
+        }
     </style>
 </head>
 <body>
@@ -345,6 +380,14 @@
         // Shake Screen Button
         const shakeScreenButton = document.getElementById('shakeScreenButton');
         shakeScreenButton.addEventListener('click', () => {
+            // Add horizontal rumbling effect to the canvas
+            canvas.classList.add('rumble-horizontal');
+            
+            // Remove the class after animation completes
+            setTimeout(() => {
+                canvas.classList.remove('rumble-horizontal');
+            }, 500);
+            
             candies.forEach(candy => {
                 // Give each candy a new random velocity
                 candy.dx = (Math.random() - 0.5) * 20; // Increased velocity for a stronger shake
@@ -356,6 +399,14 @@
         // Launch Upwards Button
         const launchUpwardsButton = document.getElementById('launchUpwardsButton');
         launchUpwardsButton.addEventListener('click', () => {
+            // Add vertical rumbling effect to the canvas
+            canvas.classList.add('rumble-vertical');
+            
+            // Remove the class after animation completes
+            setTimeout(() => {
+                canvas.classList.remove('rumble-vertical');
+            }, 500);
+            
             candies.forEach(candy => {
                 // Set candy's Y position to the bottom of the canvas
                 candy.y = canvas.height - candy.radius;
